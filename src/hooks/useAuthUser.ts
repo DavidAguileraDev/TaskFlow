@@ -86,6 +86,8 @@ export function useAuthUser({ proceso }: { proceso: "sign-in" | "sign-up"}) {
             if (proceso === "sign-in") {
                 navigate(`/dashboard`);
 
+            } else if (proceso === "sign-up"){
+                navigate(`/sign-in`);
             }
 
 
