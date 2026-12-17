@@ -58,10 +58,7 @@ export function useTareas(): {
 
   }
 
-  const aniadirTarea = (async (titulo: string, prioridad: PrioridadId, fechaVencimiento: string | null) => {
-
-
-
+  const aniadirTarea = async (titulo: string, prioridad: PrioridadId, fechaVencimiento: string | null) => {
 
     try {
 
@@ -99,7 +96,7 @@ export function useTareas(): {
     } catch (error) {
       console.error("Error al conectar con el servidor:", error);
     }
-  })
+  }
 
   const alternarTareaEnPapelera = ((id: number) => {
 
@@ -135,7 +132,41 @@ export function useTareas(): {
 
   })
 
-  const modificarTarea = (id: number, nuevoTitulo: string, nuevaPrioridad: PrioridadId, nuevaFechaVencimiento: string | null) => {
+  const modificarTarea = async (id: number, nuevoTitulo: string, nuevaPrioridad: PrioridadId, nuevaFechaVencimiento: string | null) => {
+
+    
+    try {
+
+      
+
+      const respuesta = await fetch(`${endpoint}/api/tareas/creador/${id}/modificar`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          nuevoTitulo,
+          nuevaPrioridad,
+          nuevaFechaVencimiento
+        })
+      });
+
+      const datos = await respuesta.json();
+
+      // If response not "ok", dont follow the next instructions
+      if (!datos.success) {
+        return;
+      }
+
+      const nuevaTarea: tarea = datos.tarea;
+
+
+      setTareas([...tareas, nuevaTarea]);
+
+    } catch (error) {
+      console.error("Error al conectar con el servidor:", error);
+    }
 
     const nuevasTareas = tareas.map((tarea) => {
 

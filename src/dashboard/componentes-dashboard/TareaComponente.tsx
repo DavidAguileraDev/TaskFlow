@@ -3,6 +3,7 @@ import type { tarea } from "../../types/tarea";
 import { useEdicionTarea } from "../../hooks/useEdicionTareas";
 import type { PrioridadId } from "../../types/prioridades";
 import { estaTareaVencida } from "../../utils/fechaTarea";
+import { LONGITUD_MAXIMA_TITULO } from "../../hooks/useFormularioTarea";
 
 export function TareaComponente({ tarea, numeroFiltro, listTareasDisponibles, handleClickAlternarTareaEnPapelera, handleClickEliminarfn, modificarTareaCompletada, modificarTarea }:
     {
@@ -165,6 +166,7 @@ export function TareaComponente({ tarea, numeroFiltro, listTareasDisponibles, ha
                                 type="text"
                                 value={nuevoTitulo}
                                 onChange={(e) => handleOnChangeNuevoTitulo(e)}
+                                maxLength={LONGITUD_MAXIMA_TITULO}
                             />
                         </div>
 

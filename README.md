@@ -17,19 +17,19 @@ The project is evolving towards a frontend-backend architecture, keeping React a
 ## Screenshots
 
 ### Dashboard
-Vista principal de la aplicación y gestión de tareas.
+Main view of the application and task management.
 
-![Dashboard de TaskFlow](docs/screenshots/Dashboard.png)
+![TaskFlow dashboard](docs/screenshots/Dashboard.png)
 
-### Barra lateral
-Navegación y acceso a las diferentes secciones de la aplicación.
+### Sidebar
+Navigation and access to the different sections of the application.
 
-![AsideBar de TaskFlow](docs/screenshots/AsideBar.png)
+![TaskFlow sidebar](docs/screenshots/AsideBar.png)
 
-### Filtros
-Organización de las tareas según su estado.
+### Filters
+Organization of tasks by status.
 
-![Filtros de TaskFlow](docs/screenshots/Filters.png)
+![TaskFlow filters](docs/screenshots/Filters.png)
 
 
 
@@ -110,13 +110,41 @@ cd api/backend_taskflow
 composer install
 ```
 
-### 5. Configure the environment
+### 5. Create the local environment file
 
-From `api/backend_taskflow`, copy `.env.dev.local.example` to `.env.dev.local` and replace the placeholders with local values, including the database connection and application secret.
+From `api/backend_taskflow`, create `.env.dev.local` by copying `.env.dev.local.example`, then replace the placeholders with local values, including the database connection and application secret. This file is required to run the backend, so create it before starting the Symfony server.
 
 Do not commit `.env.local`, `.env.dev.local`, or any files containing private credentials.
 
-### 6. Start the Symfony server
+### 6. Start the database with Docker (optional)
+
+From `api/backend_taskflow`, start the MySQL container and wait until it is healthy:
+
+```bash
+docker compose --env-file .env.dev.local up -d --wait
+```
+
+`compose.override.yaml` publishes MySQL on host port `33060`, which matches the `DATABASE_URL` in `.env.dev.local`.
+
+Apply the migrations once the database is ready:
+
+```bash
+symfony console doctrine:migrations:migrate --no-interaction
+```
+
+Use `php bin/console doctrine:migrations:migrate --no-interaction` if the Symfony CLI is not installed.
+
+Useful commands:
+
+```bash
+docker compose --env-file .env.dev.local logs -f database
+docker compose down
+docker compose down -v
+```
+
+`docker compose down -v` also removes the stored database data.
+
+### 7. Start the Symfony server
 
 From the backend directory:
 
@@ -124,7 +152,7 @@ From the backend directory:
 symfony server:start
 ```
 
-### 7. Start the React development server
+### 8. Start the React development server
 
 From the project root directory:
 

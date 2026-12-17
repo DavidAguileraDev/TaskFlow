@@ -21,7 +21,7 @@ final class TareaController extends AbstractController
         $usuario = $this->getUser();
 
         if (!$usuario instanceof User || $usuario->getId() !== $id) {
-            return $this->json(['success' => false ,'error' => 'No autorizado'], 403);
+            return $this->json(['success' => false, 'error' => 'No autorizado'], 403);
         }
 
         $tareas = $tareaRepository->findPorCreador($id);
@@ -104,5 +104,78 @@ final class TareaController extends AbstractController
                 'inTrash' => $tarea->isInTrash(),
             ],
         ], 201);
+    }
+
+
+    #[Route('/api/tareas/creador/{id}/modificar', name: 'api_tareas_modificar', methods: ['POST'])]
+    public function modificarTarea(
+        int $id,
+        Request $request,
+        TareaRepository $tareaRepository,
+        EntityManagerInterface $entityManager
+    ): JsonResponse {
+        $usuario = $this->getUser();
+
+        $datos = $request->toArray();
+
+        if (!$usuario instanceof User) {
+            return $this->json(['success' => false, 'error' => 'No autorizado'], 401);
+        }
+
+        $tarea = $tareaRepository->find($id);
+
+        if (!$tarea || $tarea->getCreador()?->getId() !== $usuario->getId()) {
+            return $this->json(['success' => false, 'error' => 'Tarea no encontrada'], 404);
+        }
+
+        $titulo = trim($datos["nuevoTitulo"]);
+
+        if (!$titulo) {
+            return $this->json(['success' => false, 'error' => 'El título es obligatorio'], 400);
+        }
+
+        if (mb_strlen($titulo, 'UTF-8') > 128) {
+            return $this->json(['success' => false, 'error' => 'El título es demasiado largo'], 400);
+        }
+
+        $tarea->setTitulo($titulo);
+
+        $nuevaPrioridad = $datos["nuevaPrioridad"] ?? null; 
+
+        if (!$nuevaPrioridad) {
+            return $this->json(['success' => false, 'error' => 'No se puede introducir una prioridad nula'], 400);
+        }
+
+        $tarea->setPrioridad(Prioridad::from($nuevaPrioridad));
+
+        $fechaTexto = $datos['nuevaFechaVencimiento'] ?? null;
+        $fechaVencimiento = null;
+
+        if ($fechaTexto !== null) {
+            $fecha = \DateTime::createFromFormat('!Y-m-d', (string) $fechaTexto);
+            $errores = \DateTime::getLastErrors();
+
+            if ($fecha === false || ($errores !== false && ($errores['warning_count'] > 0 || $errores['error_count'] > 0))) {
+                return $this->json(['success' => false, 'error' => 'La fecha debe tener formato Y-m-d'], 400);
+            }
+
+            $fechaVencimiento = $fecha;
+        }
+
+        $tarea->setFechaVencimiento($fechaVencimiento);
+
+        $entityManager->flush();
+
+        return $this->json([
+            'success' => true,
+            'tarea' => [
+                'id' => $tarea->getId(),
+                'titulo' => $tarea->getTitulo(),
+                'completada' => $tarea->isCompletada(),
+                'prioridad' => $tarea->getPrioridad()?->value,
+                'fechaVencimiento' => $tarea->getFechaVencimiento()?->format('Y-m-d'),
+                'inTrash' => $tarea->isInTrash(),
+            ],
+        ]);
     }
 }

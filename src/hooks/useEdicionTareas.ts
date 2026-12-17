@@ -124,7 +124,7 @@ export function useEdicionTarea({ tarea, numeroFiltro, listTareasDisponibles, ha
     })
 
     // HandleClick for save the task according to the conditions
-    const handleClickGuardar = (() => {
+    const handleClickGuardar = (async () => {
 
         // Constants
         const tituloLimpio = nuevoTitulo.trim();
