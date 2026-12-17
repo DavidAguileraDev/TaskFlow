@@ -128,14 +128,32 @@ export function useTareas(): {
 
   }
 
-  const eliminarTarea = ((id: number) => {
+  const eliminarTarea = ( async (id: number) => {
+
+    try {
 
 
+      const respuesta = await fetch(`${endpoint}/api/tareas/creador/${usuario?.id}/eliminar/tarea/${id}`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json"
+        }
+      });
 
-    const tareasActuales = tareas.filter(tareas => tareas.id !== id)
+      const datos = await respuesta.json();
 
+      // If response not "ok", dont follow the next instructions
+      if (!datos.success) {
+        return;
+      }
 
-    setTareas(tareasActuales)
+    } catch (error) {
+      console.error("Error al conectar con el servidor:", error);
+    }
+
+    obtenerTareas();
+
 
   })
 

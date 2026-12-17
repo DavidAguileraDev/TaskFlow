@@ -273,4 +273,39 @@ final class TareaController extends AbstractController
 
         ]);
     }
+
+
+    #[Route('/api/tareas/creador/{id_usuario}/eliminar/tarea/{id_tarea}', name: 'api_eliminar_tarea', methods: ['POST'])]
+    public function eliminarTarea(
+        int $id_usuario,
+        int $id_tarea,
+        TareaRepository $tareaRepository,
+        EntityManagerInterface $entityManager
+    ): JsonResponse {
+
+        $usuario = $this->getUser();
+
+        if (!$usuario instanceof User || $usuario->getId() !== $id_usuario) {
+            return $this->json(['success' => false, 'error' => 'No autorizado'], 403);
+        }
+
+
+        $tarea = $tareaRepository->findOneBy(['id' => $id_tarea]);
+
+        if (!$tarea || $tarea->getCreador()?->getId() !== $usuario->getId()) {
+            return $this->json(['success' => false, 'error' => 'Tarea no encontrada'], 404);
+        }
+
+        if (!$tarea->isInTrash()) {
+            return $this->json(['success' => false, 'error' => 'La tarea debe estar en la papelera antes de ser eliminada definitivamente'], 405);
+        }
+
+
+        $entityManager->remove($tarea);
+        $entityManager->flush();
+
+        return $this->json([
+            'success' => true,
+        ]);
+    }
 }
