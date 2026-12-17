@@ -782,11 +782,16 @@ button:hover {
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.2s ease;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
 }
 
 .editar-acciones button:hover {
     background-color: #41414d;
+    transform: translateY(-2.5px);
 }
 
 .editar-acciones button:last-child {
@@ -802,6 +807,87 @@ button:hover {
 .menu-editar-tarea p {
     margin: 0;
     font-size: 12px;
+}
+
+/* ========================================
+   DIÁLOGO DE CONFIRMACIÓN
+======================================== */
+
+.dialogo-confirmacion {
+    width: min(440px, calc(100vw - 32px));
+    padding: 0;
+    border: 1px solid #3a3a46;
+    border-radius: 14px;
+    background-color: #1d1d26;
+    color: #ededf0;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.dialogo-confirmacion::backdrop {
+    background: rgba(10, 10, 14, 0.72);
+    backdrop-filter: blur(2px);
+}
+
+.dialogo-confirmacion[open] {
+    animation: dialogo-aparecer 0.18s ease-out;
+}
+
+@keyframes dialogo-aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.dialogo-confirmacion-contenido {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 22px;
+}
+
+.dialogo-confirmacion-etiqueta {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #f87171;
+}
+
+.dialogo-confirmacion-titulo {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: #f4f4f5;
+}
+
+.dialogo-confirmacion-texto {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #a1a1aa;
+}
+
+.dialogo-confirmacion-acciones {
+    margin-top: 10px;
+}
+
+.dialogo-boton-confirmar-eliminar {
+    background-color: #7f1d2a;
+    border-color: #b84a5a;
+    color: #fecaca;
+}
+
+.dialogo-boton-confirmar-eliminar:hover {
+    background-color: #991f30;
+    border-color: #d46272;
+    color: #fff1f2;
 }
 
 /* ========================================

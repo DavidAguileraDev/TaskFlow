@@ -4,18 +4,28 @@ import { useEdicionTarea } from "../../hooks/useEdicionTareas";
 import type { PrioridadId } from "../../types/prioridades";
 import { estaTareaVencida } from "../../utils/fechaTarea";
 import { LONGITUD_MAXIMA_TITULO } from "../../hooks/useFormularioTarea";
+import { useDialogo } from "../../hooks/useDialogo";
+import { DialogoEliminarRef } from "./DialogoEliminarRef";
 
 export function TareaComponente({ tarea, numeroFiltro, listTareasDisponibles, handleClickAlternarTareaEnPapelera, handleClickEliminarfn, modificarTareaCompletada, modificarTarea }:
     {
         tarea: tarea
         numeroFiltro: number,
-        listTareasDisponibles: tarea[],
+        listTareasDisponibles: tarea[]
         handleClickAlternarTareaEnPapelera: (id: number) => void,
         handleClickEliminarfn: (id: number) => void,
         modificarTarea: (id: number, nuevoTitulo: string, nuevaPrioridad: PrioridadId, nuevaFechaVencimiento: string | null) => void,
         modificarTareaCompletada: (id: number, completada: boolean) => void
     }) {
 
+    const id = tarea.id;
+    const titulo = tarea.titulo;
+    const fechaVencimiento = tarea.fechaVencimiento
+        ? new Date(tarea.fechaVencimiento + "T00:00:00").toLocaleDateString("es-ES")
+        : null;
+    const inTrash = tarea.inTrash;
+
+    const tareaVencida = estaTareaVencida(tarea);
 
     const {
         editando,
@@ -47,16 +57,13 @@ export function TareaComponente({ tarea, numeroFiltro, listTareasDisponibles, ha
         modificarTarea
     })
 
+    const {
+        dialogoEliminarRef,
+        handleClickEliminar,
+        handleClickConfirmarEliminar,
+        handleClickCancelarEliminar
+    } = useDialogo(inTrash, handleClickEliminarOPapelera);
 
-
-    const id = tarea.id;
-    const titulo = tarea.titulo;
-    const fechaVencimiento = tarea.fechaVencimiento
-        ? new Date(tarea.fechaVencimiento + "T00:00:00").toLocaleDateString("es-ES")
-        : null;
-    const inTrash = tarea.inTrash;
-
-    const tareaVencida = estaTareaVencida(tarea);
 
     return (
         <>
@@ -96,7 +103,7 @@ export function TareaComponente({ tarea, numeroFiltro, listTareasDisponibles, ha
 
                     {fechaVencimiento && (
                         <span className={`fecha-vencimiento ${tareaVencida ? "fecha-vencida" : ""}`}>
-                            <span>◷</span>
+                            <span>📅</span>
                             {tareaVencida ? "Vencida: " : "Vence: "}
                             {fechaVencimiento}
                         </span>
@@ -104,7 +111,7 @@ export function TareaComponente({ tarea, numeroFiltro, listTareasDisponibles, ha
 
                     {!fechaVencimiento && (
                         <span className={`fecha-vencimiento`}>
-                            <span>◷</span>
+                            <span>📅</span>
                             No hay fecha asignada
                         </span>
                     )}
@@ -145,10 +152,16 @@ export function TareaComponente({ tarea, numeroFiltro, listTareasDisponibles, ha
 
                     <button
                         className="boton-tarea boton-eliminar"
-                        onClick={handleClickEliminarOPapelera}
+                        onClick={handleClickEliminar}
                     >
                         {inTrash ? "Eliminar definitivamente" : "Eliminar"}
                     </button>
+
+                    <DialogoEliminarRef
+                        dialogoEliminarRef={dialogoEliminarRef}
+                        handleClickConfirmarEliminar={handleClickConfirmarEliminar}
+                        handleClickCancelarEliminar={handleClickCancelarEliminar}
+                    />
 
                 </div>
 
