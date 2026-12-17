@@ -107,88 +107,20 @@ final class TareaController extends AbstractController
     }
 
 
-    #[Route('/api/tareas/creador/{id}/modificar', name: 'api_tareas_modificar', methods: ['POST'])]
+    #[Route('/api/tareas/creador/{id_usuario}/modificar/tarea/{id_tarea}', name: 'api_tareas_modificar', methods: ['POST'])]
     public function modificarTarea(
-        int $id,
-        Request $request,
-        TareaRepository $tareaRepository,
-        EntityManagerInterface $entityManager
-    ): JsonResponse {
-        $usuario = $this->getUser();
-
-        $datos = $request->toArray();
-
-        if (!$usuario instanceof User) {
-            return $this->json(['success' => false, 'error' => 'No autorizado'], 401);
-        }
-
-        $tarea = $tareaRepository->find($id);
-
-        if (!$tarea || $tarea->getCreador()?->getId() !== $usuario->getId()) {
-            return $this->json(['success' => false, 'error' => 'Tarea no encontrada'], 404);
-        }
-
-        $titulo = trim($datos["nuevoTitulo"]);
-
-        if (!$titulo) {
-            return $this->json(['success' => false, 'error' => 'El título es obligatorio'], 400);
-        }
-
-        if (mb_strlen($titulo, 'UTF-8') > 128) {
-            return $this->json(['success' => false, 'error' => 'El título es demasiado largo'], 400);
-        }
-
-        $tarea->setTitulo($titulo);
-
-        $nuevaPrioridad = $datos["nuevaPrioridad"] ?? null; 
-
-        if (!$nuevaPrioridad) {
-            return $this->json(['success' => false, 'error' => 'No se puede introducir una prioridad nula'], 400);
-        }
-
-        $tarea->setPrioridad(Prioridad::from($nuevaPrioridad));
-
-        $fechaTexto = $datos['nuevaFechaVencimiento'] ?? null;
-        $fechaVencimiento = null;
-
-        if ($fechaTexto !== null) {
-            $fecha = \DateTime::createFromFormat('!Y-m-d', (string) $fechaTexto);
-            $errores = \DateTime::getLastErrors();
-
-            if ($fecha === false || ($errores !== false && ($errores['warning_count'] > 0 || $errores['error_count'] > 0))) {
-                return $this->json(['success' => false, 'error' => 'La fecha debe tener formato Y-m-d'], 400);
-            }
-
-            $fechaVencimiento = $fecha;
-        }
-
-        $tarea->setFechaVencimiento($fechaVencimiento);
-
-        $entityManager->flush();
-
-        return $this->json([
-            'success' => true,
-            'tarea' => [
-                'id' => $tarea->getId(),
-                'titulo' => $tarea->getTitulo(),
-                'completada' => $tarea->isCompletada(),
-                'prioridad' => $tarea->getPrioridad()?->value,
-                'fechaVencimiento' => $tarea->getFechaVencimiento()?->format('Y-m-d'),
-                'inTrash' => $tarea->isInTrash(),
-            ],
-        ]);
-    }
-
-     #[Route('/api/tareas/creador/{id_creador}/modificar/tarea/completada/{id_tarea}', name: 'api_tarea_modificar_completar', methods: ['POST'])]
-    public function modificarTareaCompletada(
-        int $id_creador,
+        int $id_usuario,
         int $id_tarea,
         Request $request,
         TareaRepository $tareaRepository,
         EntityManagerInterface $entityManager
     ): JsonResponse {
-        
+
         $usuario = $this->getUser();
+
+        if (!$usuario instanceof User || $usuario->getId() !== $id_usuario) {
+            return $this->json(['success' => false, 'error' => 'No autorizado'], 403);
+        }
 
         $datos = $request->toArray();
 
@@ -196,7 +128,7 @@ final class TareaController extends AbstractController
             return $this->json(['success' => false, 'error' => 'No autorizado'], 401);
         }
 
-        $tarea = $tareaRepository->find($id_creador);
+        $tarea = $tareaRepository->findOneBy(['id' => $id_tarea]);
 
         if (!$tarea || $tarea->getCreador()?->getId() !== $usuario->getId()) {
             return $this->json(['success' => false, 'error' => 'Tarea no encontrada'], 404);
@@ -214,7 +146,7 @@ final class TareaController extends AbstractController
 
         $tarea->setTitulo($titulo);
 
-        $nuevaPrioridad = $datos["nuevaPrioridad"] ?? null; 
+        $nuevaPrioridad = $datos["nuevaPrioridad"] ?? null;
 
         if (!$nuevaPrioridad) {
             return $this->json(['success' => false, 'error' => 'No se puede introducir una prioridad nula'], 400);

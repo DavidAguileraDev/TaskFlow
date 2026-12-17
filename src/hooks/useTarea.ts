@@ -85,10 +85,10 @@ export function useTareas(): {
       const nuevaTarea: tarea = {
         id: datos.tarea.id,
         titulo: datos.tarea.titulo,
-        completada:  datos.tarea.completada,
-        prioridad:  datos.tarea.prioridad,
-        fechaVencimiento:  datos.tarea.fechaVencimiento,
-        inTrash:  datos.tarea.inTrash
+        completada: datos.tarea.completada,
+        prioridad: datos.tarea.prioridad,
+        fechaVencimiento: datos.tarea.fechaVencimiento,
+        inTrash: datos.tarea.inTrash
       }
 
       setTareas([...tareas, nuevaTarea]);
@@ -132,24 +132,24 @@ export function useTareas(): {
 
   })
 
-  const modificarTarea = async (id: number, nuevoTitulo: string, nuevaPrioridad: PrioridadId, nuevaFechaVencimiento: string | null) => {
+  const modificarTarea = async (id_tarea: number, nuevoTitulo: string, nuevaPrioridad: PrioridadId, nuevaFechaVencimiento: string | null) => {
 
-    
+
     try {
 
-      
+      const nueva_tarea = {
+        nuevoTitulo: nuevoTitulo,
+        nuevaPrioridad: nuevaPrioridad,
+        nuevaFechaVencimiento: nuevaFechaVencimiento
+      }
 
-      const respuesta = await fetch(`${endpoint}/api/tareas/creador/${id}/modificar`, {
+      const respuesta = await fetch(`${endpoint}/api/tareas/creador/${usuario?.id}/modificar/tarea/${id_tarea}`, {
         method: "POST",
         credentials: "include",
         headers: {
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({
-          nuevoTitulo,
-          nuevaPrioridad,
-          nuevaFechaVencimiento
-        })
+        body: JSON.stringify(nueva_tarea)
       });
 
       const datos = await respuesta.json();
@@ -168,24 +168,8 @@ export function useTareas(): {
       console.error("Error al conectar con el servidor:", error);
     }
 
-    const nuevasTareas = tareas.map((tarea) => {
+    obtenerTareas();
 
-      if (tarea.id === id) {
-
-        return {
-          ...tarea,
-          titulo: nuevoTitulo,
-          prioridad: nuevaPrioridad,
-          fechaVencimiento: nuevaFechaVencimiento
-        };
-
-      }
-
-      return tarea;
-
-    });
-
-    setTareas(nuevasTareas);
   };
 
   const modificarTareaCompletada = (id: number, completada: boolean) => {

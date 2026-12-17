@@ -31,7 +31,7 @@ export function useEdicionTarea({ tarea, numeroFiltro, listTareasDisponibles, ha
     const [editando, setEditando] = useState(false);
     const [nuevoTitulo, setNuevoTitulo] = useState(titulo);
     const [nuevaPrioridad, setnuevaPrioridad] = useState(prioridad);
-    const [nuevaFechaVencimiento, setnuevaFechaVencimiento] = useState(fechaVencimiento ?? "");
+    const [nuevaFechaVencimiento, setnuevaFechaVencimiento] = useState(fechaVencimiento ?? null);
     const [mensaje, setMensaje] = useState("");
 
 
@@ -130,7 +130,8 @@ export function useEdicionTarea({ tarea, numeroFiltro, listTareasDisponibles, ha
         const tituloLimpio = nuevoTitulo.trim();
         const tituloModificado = tituloLimpio !== titulo;
         const prioridadModificada = prioridad_actual !== nuevaPrioridad;
-        const fechaModificicada = fechaVencimiento !== nuevaFechaVencimiento;
+        const fechaNormalizada = nuevaFechaVencimiento === "" ? null : nuevaFechaVencimiento;
+        const fechaModificicada = fechaVencimiento !== fechaNormalizada;
 
         // Nothing has been modified
         if (!tituloModificado && !prioridadModificada && !fechaModificicada) {
@@ -145,7 +146,7 @@ export function useEdicionTarea({ tarea, numeroFiltro, listTareasDisponibles, ha
         }
 
         // Save the changes
-        modificarTarea(id, nuevoTitulo.trim(), nuevaPrioridad, nuevaFechaVencimiento);
+        modificarTarea(id, nuevoTitulo.trim(), nuevaPrioridad, fechaNormalizada);
 
         // Message according to changes that has been realized
         if (tituloModificado && prioridadModificada && fechaModificicada) {
