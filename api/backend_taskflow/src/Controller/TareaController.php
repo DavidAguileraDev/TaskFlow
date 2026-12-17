@@ -212,7 +212,7 @@ final class TareaController extends AbstractController
             return $this->json(['success' => false, 'error' => 'Tarea no encontrada'], 404);
         }
 
-        $nuevo_estado = trim($datos["completada"]);
+        $nuevo_estado = $datos["completada"];
 
         if ($nuevo_estado === null) {
             return $this->json(['success' => false, 'error' => 'El nuevo estado no puede ser nulo'], 400);
@@ -233,6 +233,44 @@ final class TareaController extends AbstractController
                 'fechaVencimiento' => $tarea->getFechaVencimiento()?->format('Y-m-d'),
                 'inTrash' => $tarea->isInTrash(),
             ],
+        ]);
+    }
+
+    #[Route('/api/tareas/creador/{id_usuario}/alternar/tarea/papelera/{id_tarea}', name: 'api_tareas_alternar_papelera', methods: ['POST'])]
+    public function alternarTareaEnPapelera(
+        int $id_usuario,
+        int $id_tarea,
+        TareaRepository $tareaRepository,
+        EntityManagerInterface $entityManager
+    ): JsonResponse {
+
+        $usuario = $this->getUser();
+
+        if (!$usuario instanceof User || $usuario->getId() !== $id_usuario) {
+            return $this->json(['success' => false, 'error' => 'No autorizado'], 403);
+        }
+
+
+        $tarea = $tareaRepository->findOneBy(['id' => $id_tarea]);
+
+        if (!$tarea || $tarea->getCreador()?->getId() !== $usuario->getId()) {
+            return $this->json(['success' => false, 'error' => 'Tarea no encontrada'], 404);
+        }
+
+        $nuevo_estado = !$tarea->isInTrash();
+
+        if ($nuevo_estado === null) {
+            return $this->json(['success' => false, 'error' => 'El nuevo estado no puede ser nulo'], 400);
+        }
+
+        $tarea->setInTrash($nuevo_estado);
+
+
+        $entityManager->flush();
+
+        return $this->json([
+            'success' => true,
+
         ]);
     }
 }

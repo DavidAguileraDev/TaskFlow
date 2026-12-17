@@ -98,28 +98,35 @@ export function useTareas(): {
     }
   }
 
-  const alternarTareaEnPapelera = ((id: number) => {
+  const alternarTareaEnPapelera = async (id: number) => {
+
+    try {
 
 
+      const respuesta = await fetch(`${endpoint}/api/tareas/creador/${usuario?.id}/alternar/tarea/papelera/${id}`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json"
+        }
+      });
 
-    const nuevasTareas = tareas.map((tarea) => {
+      const datos = await respuesta.json();
 
-      if (tarea.id === id) {
-
-        return {
-          ...tarea,
-          inTrash: !tarea.inTrash
-        };
-
+      // If response not "ok", dont follow the next instructions
+      if (!datos.success) {
+        return;
       }
 
-      return tarea;
+    } catch (error) {
+      console.error("Error al conectar con el servidor:", error);
+    }
 
-    });
+    obtenerTareas();
 
-    setTareas(nuevasTareas);
 
-  })
+
+  }
 
   const eliminarTarea = ((id: number) => {
 
@@ -197,14 +204,14 @@ export function useTareas(): {
         return;
       }
 
-      
+
 
     } catch (error) {
       console.error("Error al conectar con el servidor:", error);
     }
 
     obtenerTareas();
-  
+
 
   };
 
