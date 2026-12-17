@@ -184,4 +184,55 @@ final class TareaController extends AbstractController
             ],
         ]);
     }
+
+    #[Route('/api/tareas/creador/{id_usuario}/modificar/tarea/completada/{id_tarea}', name: 'api_tareas_modificar_completar', methods: ['POST'])]
+    public function modificarTareaCompletada(
+        int $id_usuario,
+        int $id_tarea,
+        Request $request,
+        TareaRepository $tareaRepository,
+        EntityManagerInterface $entityManager
+    ): JsonResponse {
+
+        $usuario = $this->getUser();
+
+        if (!$usuario instanceof User || $usuario->getId() !== $id_usuario) {
+            return $this->json(['success' => false, 'error' => 'No autorizado'], 403);
+        }
+
+        $datos = $request->toArray();
+
+        if (!$usuario instanceof User) {
+            return $this->json(['success' => false, 'error' => 'No autorizado'], 401);
+        }
+
+        $tarea = $tareaRepository->findOneBy(['id' => $id_tarea]);
+
+        if (!$tarea || $tarea->getCreador()?->getId() !== $usuario->getId()) {
+            return $this->json(['success' => false, 'error' => 'Tarea no encontrada'], 404);
+        }
+
+        $nuevo_estado = trim($datos["completada"]);
+
+        if ($nuevo_estado === null) {
+            return $this->json(['success' => false, 'error' => 'El nuevo estado no puede ser nulo'], 400);
+        }
+
+        $tarea->setCompletada($nuevo_estado);
+
+
+        $entityManager->flush();
+
+        return $this->json([
+            'success' => true,
+            'tarea' => [
+                'id' => $tarea->getId(),
+                'titulo' => $tarea->getTitulo(),
+                'completada' => $tarea->isCompletada(),
+                'prioridad' => $tarea->getPrioridad()?->value,
+                'fechaVencimiento' => $tarea->getFechaVencimiento()?->format('Y-m-d'),
+                'inTrash' => $tarea->isInTrash(),
+            ],
+        ]);
+    }
 }

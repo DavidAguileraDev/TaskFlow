@@ -172,25 +172,43 @@ export function useTareas(): {
 
   };
 
-  const modificarTareaCompletada = (id: number, completada: boolean) => {
+  const modificarTareaCompletada = async (id: number, completada: boolean) => {
 
-    const nuevasTareas = tareas.map((tarea) => {
 
-      if (tarea.id === id) {
 
-        return {
-          ...tarea,
-          completada: completada,
-        };
+    try {
 
+
+      const respuesta = await fetch(`${endpoint}/api/tareas/creador/${usuario?.id}/modificar/tarea/completada/${id}`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          completada
+        })
+      });
+
+      const datos = await respuesta.json();
+
+      // If response not "ok", dont follow the next instructions
+      if (!datos.success) {
+        return;
       }
-      return tarea;
 
+      
 
-    });
+    } catch (error) {
+      console.error("Error al conectar con el servidor:", error);
+    }
 
-    setTareas(nuevasTareas);
+    obtenerTareas();
+  
+
   };
+
+
   // The return of the variables and functions
 
   return { tareas, aniadirTarea, alternarTareaEnPapelera, eliminarTarea, modificarTarea, modificarTareaCompletada }
